@@ -2,11 +2,13 @@
 name: job-pipeline
 description: >-
   Top-level end-to-end job application pipeline router that orchestrates
-  job-resume, job-tracker, job-outreach (including Gmail draft creation with
-  PDF attachment), and job-interview, plus structured corpus ingestion into
-  ~/job-hunt/. Use this skill when the user drops a JD for full end-to-end
-  processing, wants a one-shot application package, or feeds new personal
-  profile data / project corpus to persist across all job skills.
+  job-resume, job-tracker, job-outreach (including optional Gmail draft
+  creation with PDF attachment), and job-interview, plus interactive first-time
+  user onboarding and structured corpus ingestion into ~/job-hunt/. Use this
+  skill when the user first installs the job skills and asks how to get
+  started/set up, drops a JD for full end-to-end processing, wants a one-shot
+  application package, or feeds new personal profile data / project corpus to
+  persist across all job skills.
 ---
 
 # Job Pipeline — 求职全流程顶层路由与语料入库中枢
@@ -23,12 +25,32 @@ description: >-
 - `~/job-hunt/interview-bank/stories.md`：中英双语 STAR+R 故事库
 - `~/job-hunt/applications/<YYYY-MM-DD>_<公司>_<岗位>/`：一岗一目录归档（`jd.md`、`resume-tailored.md`、`research.md`、`outreach.md`、`email-draft.md`、`interview-notes.md`）
 
-## 模式零：首次冷启动初始化（新用户开箱即用）
+## 模式零：新手引导与首次冷启动（开箱即用）
 
-当检测到 `~/job-hunt/profile.yaml` 或 `~/job-hunt/master-resume.md` 尚不存在（或用户首次使用、直接丢来一份旧简历 PDF/Word/文本）时，优先引导完成初始化：
-1. 运行 `job-tracker` 目录下的 `scripts/tracker.py init`，一键创建 `~/job-hunt/` 完整工作区（含 `profile.yaml`、`master-resume.md`、`tracker.csv`、`resumes-pdf/`、`assets/`、`applications/`、`interview-bank/stories.md`）。
-2. 若用户提供了旧简历或自我介绍，自动解析提取信息填充 `~/job-hunt/profile.yaml`（含候选人阶段 `intern / new_grad / experienced`、联系信息、目标方向与页数偏好）和 `~/job-hunt/master-resume.md`；缺失字段用 `[待补充]` 标出并集中确认一次。
-3. 提醒用户（可选）：若投递国内中文岗需要证件照，可将照片放至 `~/job-hunt/assets/id-photo.jpg`。
+当用户刚装完本套件、问“怎么用 / 帮我初始化 / 开始求职”，或检测到 `~/job-hunt/profile.yaml` / `~/job-hunt/master-resume.md` 尚不存在（或为空模板）时，**不要直接甩术语或让用户自己手改 YAML**，按以下 3 步用大白话带用户走完冷启动：
+
+### Step 1：先用大白话欢迎并亮出菜单（30 秒看懂怎么用）
+用简洁友好的话告诉用户这套工具能帮 TA 干嘛，并检查本地 `~/job-hunt/` 是否已初始化：
+- **丢旧简历** → 帮你整理成长期复用的个人档案库，以后不用每次重复自我介绍；
+- **丢岗位 JD** → 自动打分值不值得投 + 定制 1 页“去 AI 味”PDF 简历 + 自动记台账 + 写好打招呼话术/求职信；
+- **约到面试** → 自动出 20 道高频预测题 + 一问一答模拟面试 + 沉淀面试故事库；
+- **查进度/做背调** → 统计各渠道通过率、提醒该催进度的岗位、一键做目标公司背调。
+
+### Step 2：一步收齐基础信息（降低门槛）
+直接问用户选一种最省事的起步方式：
+1. **最省事（推荐）**：直接把现有旧简历（PDF / Word / 文字）发给我，顺便说一句你的目标岗位方向和城市；
+2. **还没写简历**：直接口述回答 4 个问题——① 当前阶段（实习 / 应届 / 社招几年）；② 想投什么岗位和城市；③ 最拿得出手的 2–3 段经历；④ 常用邮箱和作品集/主页链接。
+
+拿到信息后，自动执行：
+1. 调用 `job-tracker` 目录下的 `scripts/tracker.py init`，建齐 `~/job-hunt/` 全部目录与文件；
+2. 自动把提取到的信息写入 `~/job-hunt/profile.yaml`（设置合理的 `stage`、`max_pages`、`email_pipeline.provider`）和 `~/job-hunt/master-resume.md`；
+3. 缺失项用 `[待补充]` 标出并集中确认一次；顺便轻声提醒：如果投国内岗想放证件照，把照片丢到 `~/job-hunt/assets/id-photo.jpg` 即可（英文岗默认不放）。
+
+### Step 3：带用户跑通第一单
+初始化完成后，直接给用户 3 个“下一步直接这么说就行”的快捷指令示例：
+- 👉 **直接投岗**：“发你一个 JD，帮我评估并生成简历和打招呼话术”
+- 👉 **准备面试**：“我约了 XX 公司 XX 岗的一面，帮我出备战包 / 模拟面试”
+- 👉 **看数据/背调**：“帮我看看投递漏斗数据” 或 “帮我背调一下 XX 公司”
 
 ## 模式一：丢一个 JD，一键走完投递流水线
 
