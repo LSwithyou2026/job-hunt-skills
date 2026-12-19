@@ -1,0 +1,52 @@
+# 个人求职固定资产与流水线配置模板（Single Source of Truth）
+# 复制到 ~/job-hunt/profile.yaml 并填写真实信息（或运行 tracker.py init 自动生成）
+
+candidate:
+  name_zh: ""                    # 中文姓名，如 "张小明"
+  name_en: ""                    # 英文名（投递外企/英文岗使用），如 "Alex Zhang"
+  stage: "intern"                # 候选人阶段：intern / new_grad / experienced / lead
+  school_zh: ""                  # 毕业/在读院校（中文）
+  school_en: ""                  # 院校英文名
+  major_zh: ""                   # 专业（中文）
+  major_en: ""                   # 专业（英文）
+  degree: ""                     # 学历与年级/年限（如：本科大三在读 / 硕士应届 / 3年工作经验）
+  graduation: ""                 # 毕业时间，如 "2027.06"
+  location: ""                   # 所在城市与办公偏好，如 "上海（可线下/远程）"
+  phone: ""
+  wechat: ""
+  email: ""
+  links:
+    website: ""
+    github: ""
+    linkedin: ""
+
+assets:
+  id_photo: ~/job-hunt/assets/id-photo.jpg
+  master_resume: ~/job-hunt/master-resume.md
+  master_resume_public: ~/job-hunt/master-resume-public.md
+  resumes_pdf_dir: ~/job-hunt/resumes-pdf
+  stories_bank: ~/job-hunt/interview-bank/stories.md
+  tracker_csv: ~/job-hunt/tracker.csv
+
+resume_defaults:
+  template_zh: modern            # 中文简历默认：modern / classic / editorial
+  template_en: classic           # 英文/外企简历默认：classic 极简黑白单栏（最高 ATS 兼容度）
+  enforce_one_page: true         # 默认严格 1 页 A4；资深社招可改为 false
+  max_pages: 1                   # 允许最大页数（1 或 2）
+  zh_include_photo: true         # 中文简历默认自动挂载证件照（存在时）
+  en_include_photo: false        # 英文简历默认不放照片、不写性别/年龄/出生年份
+  filename_pattern_zh: "{name_zh}-{company}_{role}"
+  filename_pattern_en: "{name_en}_{company}_{role}"
+
+email_pipeline:
+  provider: none                 # 可选：none（纯文本复制） / gmail（已装 Gmail 插件时直连草稿箱）
+  default_mode: draft            # 仅创建草稿，绝不自动发送
+  attach_pdf_by_default: true
+
+preferences:
+  availability: ""               # 到岗时间，如 "可立即到岗" / "1个月内到岗"
+  days_per_week: ""              # 实习生出勤天数（社招可留空）
+  duration_months: ""            # 实习时长（社招可留空）
+  target_cities: []
+  target_tracks: []
+  open_to_foreign_companies: true
